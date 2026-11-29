@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{title}}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: #F8F9FA; color: #333; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar (Same as Sample) */
+        aside { width: 240px; background: #FFFFFF; border-right: 1px solid #E5E7EB; display: flex; flex-direction: column; padding: 20px; flex-shrink: 0;}
+        .logo { font-weight: 700; font-size: 20px; color: #111; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+        .logo span { background: #FF6600; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 16px; font-weight: 800;}
+        
+        /* Navigation Links (Mas Clickable) */
+        nav { display: flex; flex-direction: column; gap: 5px; }
+        .menu-item { 
+            padding: 12px 16px; 
+            color: #6B7280; 
+            text-decoration: none; 
+            border-radius: 8px; 
+            font-weight: 500; 
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease; /* Smooth transition */
+            cursor: pointer;
+        }
+        
+        /* Hover Effect para sa Menu Items */
+        .menu-item:hover { background: #F3F4F6; color: #111; transform: translateX(3px); }
+        
+        /* Active State */
+        .menu-item.active { background: #FFF4EE; color: #FF6600; font-weight: 600; }
+
+        /* Main Section */
+        main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        header { background: #FFFFFF; padding: 15px 30px; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; }
+        .search-container { position: relative; width: 350px; }
+        .search-bar { 
+            background: #F3F4F6; 
+            padding: 10px 16px 10px 40px; 
+            border-radius: 10px; 
+            width: 100%; 
+            border: 1px solid transparent; 
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-bar:focus { border-color: #FFD1B3; background: #fff; box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.1); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; }
+
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .user-avatar { width: 36px; height: 36px; background: #E5E7EB; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #6B7280; font-size: 14px; border: 2px solid #fff; box-shadow: 0 0 0 2px #FF6600;}
+        .btn-logout { text-decoration: none; color: #6B7280; font-size: 14px; font-weight: 500; cursor: pointer;}
+        .btn-logout:hover { color: #111;}
+
+        /* Content Area */
+        .content { padding: 35px; }
+        .page-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title h1 { font-size: 28px; font-weight: 700; color: #111; letter-spacing: -0.5px; }
+        
+        /* Primary Button Style (Peach-orange) */
+        .btn-primary { 
+            background: #FF6600; 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            font-size: 15px;
+            cursor: pointer; 
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(255, 102, 0, 0.15);
+        }
+        
+        /* Hover at Active Effects para sa Primary Button */
+        .btn-primary:hover { background: #E65C00; box-shadow: 0 4px 6px rgba(255, 102, 0, 0.25); transform: translateY(-1px); }
+        .btn-primary:active { background: #CC5200; transform: translateY(0); box-shadow: 0 1px 2px rgba(255, 102, 0, 0.2); }
+
+        /* KPI Cards */
+        .cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 16px; 
+            border: 1px solid #E5E7EB; 
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05); border-color: #D1D5DB; }
+        
+        .card.paid { border-left: 5px solid #10B981; }
+        .card.unpaid { border-left: 5px solid #F59E0B; }
+        .card.overdue { border-left: 5px solid #EF4444; }
+        .card.draft { border-left: 5px solid #3B82F6; }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: center; color: #6B7280; font-size: 14px; font-weight: 500; }
+        .card-icon { font-size: 18px; }
+        .paid .card-icon { color: #10B981; }
+        .unpaid .card-icon { color: #F59E0B; }
+        .overdue .card-icon { color: #EF4444; }
+        .draft .card-icon { color: #3B82F6; }
+
+        .card .value { font-size: 22px; font-weight: 700; color: #111; letter-spacing: -0.5px; }
+        .card .sub-value { font-size: 14px; color: #6B7280; font-weight: 400; }
+
+        /* Pinagandang Table */
+        .table-container { background: white; border-radius: 16px; border: 1px solid #E5E7EB; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #F9FAFB; padding: 166x 20px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #E5E7EB; }
+        td { padding: 18px 20px; font-size: 14px; color: #374151; border-bottom: 1px solid #F3F4F6; vertical-align: middle;}
+        
+        /* Interactive Row Hover */
+        tr:not(thead tr):hover td { background-color: #F9FAFB; cursor: pointer;}
+        tr:last-child td { border-bottom: none; }
+
+        /* Pinagandang Badges */
+        .badge { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .badge::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+        
+        .badge.paid { background: #D1FAE5; color: #065F46; }
+        .badge.paid::before { background: #10B981; }
+        
+        .badge.unpaid { background: #FEF3C7; color: #B45309; }
+        .badge.unpaid::before { background: #F59E0B; }
+        
+        .badge.overdue { background: #FEE2E2; color: #991B1B; }
+        .badge.overdue::before { background: #EF4444; }
+
+        /* Action Buttons sa Table */
+        .action-links { display: flex; gap: 8px; }
+        .btn-action { 
+            background: none; 
+            border: 1px solid #E5E7EB; 
+            color: #6B7280; 
+            padding: 6px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            transition: all 0.2s; 
+        }
+        .action-btn:hover { background: #F3F4F6; color: #111; border-color: #D1D5DB; }
+
+        .notice { margin-bottom: 18px; padding: 12px 16px; border-radius: 8px; font-size: 14px; }
+        .notice.success { background: #D1FAE5; color: #065F46; }
+        .notice.error { background: #FEE2E2; color: #991B1B; }
+        dialog { width: min(460px, calc(100% - 32px)); margin: auto; padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+        dialog::backdrop { background: rgba(17, 24, 39, .5); }
+        .form-card { padding: 24px; }
+        .form-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .form-heading h2 { font-size: 20px; color: #111; }
+        .form-close { border: 0; background: none; font-size: 24px; color: #6B7280; cursor: pointer; }
+        .form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+        .form-field label { font-size: 13px; font-weight: 600; color: #374151; }
+        .form-field input, .form-field select { width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; background: #fff; }
+        .form-field input:focus, .form-field select:focus { outline: none; border-color: #FF6600; box-shadow: 0 0 0 3px rgba(255, 102, 0, .1); }
+        .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .btn-secondary { padding: 10px 16px; border: 1px solid #D1D5DB; background: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .form-actions .btn-primary { padding: 10px 16px; font-size: 14px; }
+
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="logo"><span>📚</span> InventoryX</div>
+        <nav>
+            <a href="/dashboard" class="menu-item">
+                <span class="card-icon">📊</span>
+                School Supplies
+            </a>
+            <a href="/orders" class="menu-item">
+                <span class="card-icon">📦</span>
+                Orders
+            </a>
+            <a href="/invoice" class="menu-item active">
+                <span class="card-icon">📑</span>
+                Invoices
+            </a>
+            <a href="/analytics" class="menu-item">
+                <span class="card-icon">📈</span>
+                Analytics
+            </a>
+            <a href="/integrations" class="menu-item">
+                <span class="card-icon">🔌</span>
+                Integrations
+            </a>
+            <a href="/customers" class="menu-item">
+                <span class="card-icon">🤝</span>
+                Customers
+            </a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-bar" placeholder="Search school supply invoices, BNHS...">
+            </div>
+            <div class="user-info">
+                <span>Janice Masayda Villaluna</span>
+                <div class="user-avatar">JV</div>
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </header>
+
+        <div class="content">
+            {{#if success_msg}}<div class="notice success">{{success_msg}}</div>{{/if}}
+            {{#if error_msg}}<div class="notice error">{{error_msg}}</div>{{/if}}
+            <div class="page-title">
+                <h1>Supply Invoices</h1>
+                <button class="btn-primary" type="button" id="open-create-invoice">
+                    <span>+</span> Create Supply Invoice
+                </button>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card paid">
+                    <div class="card-header">
+                        <span>Paid Invoices</span>
+                        <span class="card-icon">✓</span>
+                    </div>
+                    <div class="value">₱{{paidTotal}}</div>
+                    <div class="sub-value">Paid invoices</div>
+                </div>
+                <div class="card unpaid">
+                    <div class="card-header">
+                        <span>Unpaid Balance</span>
+                        <span class="card-icon">⚠</span>
+                    </div>
+                    <div class="value">₱{{unpaidTotal}}</div>
+                    <div class="sub-value">Unpaid invoices</div>
+                </div>
+                <div class="card overdue">
+                    <div class="card-header">
+                        <span>Overdue Accounts</span>
+                        <span class="card-icon">✘</span>
+                    </div>
+                    <div class="value">{{overdueCount}}</div>
+                    <div class="sub-value">Invoices past due</div>
+                </div>
+                <div class="card draft">
+                    <div class="card-header">
+                        <span>Drafts</span>
+                        <span class="card-icon">✎</span>
+                    </div>
+                    <div class="value">{{invoiceCount}}</div>
+                    <div class="sub-value">Invoices created</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>School / Client</th>
+                            <th>Supply Category</th>
+                            <th>Due Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each invoices}}
+                        <tr>
+                            <td><strong>#{{invoiceNumber}}</strong></td>
+                            <td><strong>{{customerName}}</strong></td>
+                            <td>{{supplyCategory}}</td>
+                            <td>{{dueDate}}</td>
+                            <td>₱{{totalAmount}}</td>
+                            <td><span class="badge {{statusClass}}">{{status}}</span></td>
+                            <td class="action-links">
+                                <button class="action-btn" type="button" title="View invoice">👁</button>
+                                <button class="action-btn" type="button" title="Download invoice">📥</button>
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr><td colspan="7">No invoices have been created yet.</td></tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <dialog id="create-invoice-dialog">
+        <form class="form-card" method="post" action="/invoice">
+            <div class="form-heading">
+                <h2>Create Supply Invoice</h2>
+                <button class="form-close" type="button" id="close-create-invoice" aria-label="Close">&times;</button>
+            </div>
+            {{#if canCreateInvoice}}
+            <div class="form-field">
+                <label for="invoice-customer">School / customer</label>
+                <select id="invoice-customer" name="customerId" required>
+                    <option value="">Select a customer</option>
+                    {{#each customers}}<option value="{{id}}">{{name}}</option>{{/each}}
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="invoice-product">Product</label>
+                <select id="invoice-product" name="inventoryId" required>
+                    <option value="">Select a product</option>
+                    {{#each products}}<option value="{{id}}">{{name}} ({{quantity}} in stock, ₱{{price}} each)</option>{{/each}}
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="invoice-quantity">Quantity</label>
+                <input id="invoice-quantity" name="quantity" type="number" min="1" step="1" required>
+            </div>
+            <div class="form-field">
+                <label for="invoice-due-date">Due date</label>
+                <input id="invoice-due-date" name="dueDate" type="date" required>
+            </div>
+            {{else}}
+            <p>Add at least one customer and one product to create an invoice.</p>
+            {{/if}}
+            <div class="form-actions">
+                <button class="btn-secondary" type="button" id="cancel-create-invoice">Cancel</button>
+                {{#if canCreateInvoice}}<button class="btn-primary" type="submit">Create Invoice</button>{{/if}}
+            </div>
+        </form>
+    </dialog>
+    <script>
+        const invoiceDialog = document.getElementById("create-invoice-dialog");
+        document.getElementById("open-create-invoice").addEventListener("click", () => invoiceDialog.showModal());
+        document.getElementById("close-create-invoice").addEventListener("click", () => invoiceDialog.close());
+        document.getElementById("cancel-create-invoice").addEventListener("click", () => invoiceDialog.close());
+    </script>
+</body>
+</html>

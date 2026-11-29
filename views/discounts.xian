@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{title}}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{> partials/header}}
+</head>
+<body>
+    <aside>
+        <div class="logo"><span>📊</span> InventoryX</div>
+        <a href="/dashboard" class="menu-item">Performance</a>
+        <a href="/orders" class="menu-item">Orders</a>
+        <a href="/invoice" class="menu-item">Invoices</a>
+        <a href="/analytics" class="menu-item">Analytics</a>
+        <a href="/integrations" class="menu-item">Integrations</a>
+        <a href="/customers" class="menu-item">Customers</a>
+    </aside>
+
+    <main>
+        <header>
+            <input type="text" class="search-bar" placeholder="Search...">
+            <div>Janice Villaluna</div>
+        </header>
+
+        <div class="content">
+            <div class="page-title">
+                <h1>{{title}}</h1>
+            </div>
+            <div class="card">
+                <p>Welcome to the {{title}} section.</p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
